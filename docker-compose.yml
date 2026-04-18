@@ -104,6 +104,44 @@ services:
       - "4317:4317"   # OTLP gRPC
       - "4318:4318"   # OTLP HTTP
 
+  # ── Backend Service: CVE Ingestion ────────────────────────────────────────
+  cve-ingestion:
+    build:
+      context: .
+      dockerfile: services/cve-ingestion/Dockerfile
+    container_name: propex-cve-ingestion
+    ports:
+      - "8001:8001"
+    env_file:
+      - services/cve-ingestion/.env.example
+    environment:
+      DATABASE_URL: postgresql+asyncpg://propex:propex_password@postgres:5432/propex_db
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MINIO_ENDPOINT: minio:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    restart: unless-stopped
+
+  # Object Storage: MinIO (Free S3-compatible)
+  minio:
+    image: minio/minio:latest
+    container_name: propex-minio
+    ports:
+      - "9000:9000" # API
+      - "9001:9001" # Console
+    environment:
+      MINIO_ROOT_USER: propex_admin
+      MINIO_ROOT_PASSWORD: propex_password
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
 volumes:
   postgres_data:
   redis_data:
@@ -112,3 +150,4 @@ volumes:
   kafka_data:
   prometheus_data:
   grafana_data:
+  minio_data:

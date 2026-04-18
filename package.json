@@ -1,0 +1,20 @@
+{
+  "name": "odepm-root",
+  "private": true,
+  "description": "Open-Source Dependency Exploit Propagation Mapper (ODEPM) - Root Workspace",
+  "workspaces": [
+    "services/*",
+    "apps/*",
+    "packages/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
