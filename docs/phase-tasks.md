@@ -33,37 +33,21 @@
 
 ## PHASE 0: Foundation (Weeks 1–2)
 
-<<<<<<< HEAD
-### Platform Team
-- [x] Provision AWS EKS cluster (staging, 3 nodes t3.medium)
-- [x] Create all Kafka topics: `cve.raw`, `dependency.resolved`, `impact.scored`, `notifications.out`, and DLQs
-- [x] Provision PostgreSQL RDS instance (staging)
-- [x] Provision Redis ElastiCache (staging)
-- [x] Provision Neo4j AuraDB instance (Credentials in Secrets Manager)
-- [x] Create AWS S3 buckets with lifecycle policies
-- [x] Configure AWS Secrets Manager with placeholder secrets
-- [x] Set up GitHub Actions CI pipeline (lint → test → build → push ECR)
-- [ ] Connect ArgoCD to staging namespace
-- [x] Create working `docker-compose.yml` for all local services
-- [x] Configure Prometheus + Grafana (basic dashboards)
-- [x] Configure Jaeger for distributed tracing
-=======
 ### Platform / DevOps
 - [ ] Install Docker Desktop and verify Docker Compose works locally
 - [ ] Create `docker-compose.yml` with all services:
-  - [ ] PostgreSQL 16 container (port 5432)
-  - [ ] Redis 7 container (port 6379)
-  - [ ] Neo4j Community 5.x container (ports 7474, 7687)
+  - [x] PostgreSQL 16 container (port 5432)
+  - [x] Redis 7 container (port 6379)
+  - [x] Neo4j Community 5.x container (ports 7474, 7687)
   - [ ] Redpanda (Kafka-compatible) container (port 9092) + Redpanda Console UI
   - [ ] MinIO container (port 9000) for object storage
-  - [ ] Prometheus + Grafana containers (ports 9090, 3001)
-  - [ ] Jaeger all-in-one container (port 16686)
+  - [x] Prometheus + Grafana containers (ports 9090, 3000)
+  - [x] Jaeger all-in-one container (port 16686)
 - [ ] Create `.env.example` with all required environment variables (no real secrets)
 - [ ] Set up GitHub Actions CI pipeline (lint → test → build → push to GHCR)
 - [ ] Configure basic Prometheus scrape targets for all services
 - [ ] Import Grafana community dashboards (Redis, PostgreSQL, Node Exporter)
 - [ ] Set up UptimeRobot (free) to monitor local-exposed or hosted endpoints
->>>>>>> e5087349388d3032f8a63469f2c05008e5c30bc4
 
 ### Backend Team Lead
 - [ ] Initialize monorepo structure (`poetry` workspaces + `pnpm` workspace)
