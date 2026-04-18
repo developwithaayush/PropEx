@@ -45,34 +45,51 @@ services:
       - neo4j_data:/data
       - neo4j_logs:/logs
 
-  # Message Bus: Kafka (Bitnami with KRaft)
-  kafka:
-    image: bitnami/kafka:3.7
-    container_name: propex-kafka
+  # Message Bus: Redpanda
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.11
+    container_name: propex-redpanda
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --pandaproxy-addr internal://0.0.0.0:8082,external://0.0.0.0:18082
+      - --advertise-pandaproxy-addr internal://redpanda:8082,external://localhost:18082
+      - --schema-registry-addr internal://0.0.0.0:8081,external://0.0.0.0:18081
+      - --rpc-addr 0.0.0.0:33145
+      - --advertise-rpc-addr redpanda:33145
     ports:
-      - "9092:9092"
-      - "9094:9094"
-    environment:
-      - KAFKA_CFG_NODE_ID=0
-      - KAFKA_CFG_PROCESS_ROLES=controller,broker
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
-      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
-      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - "19092:19092"
+      - "18082:18082"
+      - "18081:18081"
     volumes:
-      - kafka_data:/bitnami/kafka
+      - redpanda_data:/var/lib/redpanda
 
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: propex-kafka-ui
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.4.3
+    container_name: propex-redpanda-console
     ports:
       - "8080:8080"
     environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFERS_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_BROKERS: redpanda:9092
     depends_on:
-      - kafka
+      - redpanda
+
+  # Object Storage: MinIO
+  minio:
+    image: minio/minio:latest
+    container_name: propex-minio
+    ports:
+      - "9000:9000" # API
+      - "9001:9001" # Console
+    environment:
+      MINIO_ROOT_USER: propex_admin
+      MINIO_ROOT_PASSWORD: propex_password
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
 
   # Observability: Prometheus
   prometheus:
@@ -147,7 +164,8 @@ volumes:
   redis_data:
   neo4j_data:
   neo4j_logs:
-  kafka_data:
+  redpanda_data:
+  minio_data:
   prometheus_data:
   grafana_data:
   minio_data:

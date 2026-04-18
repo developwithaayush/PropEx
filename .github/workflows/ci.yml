@@ -60,35 +60,40 @@ jobs:
           fi
 
   build-and-push:
-    name: Build and Push to ECR
+    name: Build and Push to GHCR
     runs-on: ubuntu-latest
     needs: test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
-
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and Push Service Images
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.registry }}
         run: |
-          # This is a placeholder for building all services in the services/ directory
-          for service in services/*; do
-            if [ -d "$service" ]; then
-              service_name=$(basename $service)
-              echo "Building $service_name..."
-              docker build -t $ECR_REGISTRY/propex-$service_name:${{ github.sha }} $service
-              docker push $ECR_REGISTRY/propex-$service_name:${{ github.sha }}
-            fi
-          done
+          # Lowercase the owner name for the image registry
+          OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE_BASE=ghcr.io/$OWNER_LC/propex
+          
+          if [ -d "services" ]; then
+            for service in services/*; do
+              if [ -d "$service" ]; then
+                service_name=$(basename $service)
+                echo "Building $service_name..."
+                docker build -t $IMAGE_BASE-$service_name:${{ github.sha }} -t $IMAGE_BASE-$service_name:latest $service
+                docker push $IMAGE_BASE-$service_name:${{ github.sha }}
+                docker push $IMAGE_BASE-$service_name:latest
+              fi
+            done
+          else
+            echo "No services directory found, skipping build."
+          fi

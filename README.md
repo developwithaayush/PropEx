@@ -38,6 +38,23 @@ A CVE is published for a vulnerable package. PropEx ingests the CVE and identifi
 
 ---
 
+## Tech Stack (Free Stack Edition)
+
+PropEx is built using a modern, cost-efficient stack leveraging open-source tools and free tiers:
+
+| Category | Tool |
+|---|---|
+| **SQL Database** | PostgreSQL |
+| **NoSQL / Graph** | Neo4j Community Edition |
+| **Cache / Queue** | Redis |
+| **Message Broker** | Redpanda (Kafka-compatible) |
+| **Object Storage** | MinIO |
+| **AI / LLM** | Google Gemini API (Free Tier) |
+| **Observability** | Prometheus, Grafana, Jaeger |
+| **Hosting** | Vercel (Frontend), Fly.io / Render (Backend) |
+
+---
+
 ## Getting Started
 
 Make sure you have Python 3.10 or above and Git installed.
