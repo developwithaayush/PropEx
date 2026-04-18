@@ -82,6 +82,11 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 This project is licensed under the MIT License. See the LICENSE file for details.
 
 ---
+## Case Study
+
+Folder Link : https://drive.google.com/drive/folders/1L1S_-ezdDiHSx-1ec35kYClGY8P55gB8?usp=drive_link
+
+---
 
 ## Team
 
